@@ -2,6 +2,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 const DEMO_OPERATOR_ID = "usr_ava";
 const DEMO_SUPERVISOR_ID = "usr_jonah";
 let authToken = "";
+type ApiMessage = { message?: string; error?: string };
 
 function getStreamUrl(): string {
   const base = API_BASE_URL.endsWith("/api/v1")
@@ -37,18 +38,53 @@ function buildHeaders(input?: {
   return headers;
 }
 
+async function readResponseBody<T>(response: Response): Promise<(T & ApiMessage) | ApiMessage | undefined> {
+  const rawBody = await response.text();
+
+  if (!rawBody) {
+    return undefined;
+  }
+
+  try {
+    return JSON.parse(rawBody) as T & ApiMessage;
+  } catch {
+    return { message: rawBody.trim() };
+  }
+}
+
+function toRequestError(response: Response, responseBody: unknown): Error {
+  if (responseBody && typeof responseBody === "object") {
+    const maybeMessage =
+      "message" in responseBody && typeof responseBody.message === "string"
+        ? responseBody.message
+        : "error" in responseBody && typeof responseBody.error === "string"
+          ? responseBody.error
+          : undefined;
+
+    if (maybeMessage && maybeMessage.trim().length > 0) {
+      return new Error(maybeMessage);
+    }
+  }
+
+  return new Error(`Request failed: ${response.status}`);
+}
+
 async function fetchJson<T>(path: string, userId?: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: buildHeaders({ userId })
   });
 
-  const responseBody = (await response.json()) as T & { message?: string };
+  const responseBody = await readResponseBody<T>(response);
 
   if (!response.ok) {
-    throw new Error(responseBody.message ?? `Request failed: ${response.status}`);
+    throw toRequestError(response, responseBody);
   }
 
-  return responseBody;
+  if (!responseBody) {
+    throw new Error(`Empty response body for ${path}`);
+  }
+
+  return responseBody as T;
 }
 
 async function postJson<T>(path: string, payload: unknown, userId: string): Promise<T> {
@@ -61,13 +97,17 @@ async function postJson<T>(path: string, payload: unknown, userId: string): Prom
     body: JSON.stringify(payload)
   });
 
-  const responseBody = (await response.json()) as T & { message?: string };
+  const responseBody = await readResponseBody<T>(response);
 
   if (!response.ok) {
-    throw new Error(responseBody.message ?? `Request failed: ${response.status}`);
+    throw toRequestError(response, responseBody);
   }
 
-  return responseBody;
+  if (!responseBody) {
+    throw new Error(`Empty response body for ${path}`);
+  }
+
+  return responseBody as T;
 }
 
 async function putJson<T>(path: string, payload: unknown, userId: string): Promise<T> {
@@ -80,13 +120,17 @@ async function putJson<T>(path: string, payload: unknown, userId: string): Promi
     body: JSON.stringify(payload)
   });
 
-  const responseBody = (await response.json()) as T & { message?: string };
+  const responseBody = await readResponseBody<T>(response);
 
   if (!response.ok) {
-    throw new Error(responseBody.message ?? `Request failed: ${response.status}`);
+    throw toRequestError(response, responseBody);
   }
 
-  return responseBody;
+  if (!responseBody) {
+    throw new Error(`Empty response body for ${path}`);
+  }
+
+  return responseBody as T;
 }
 
 async function patchJson<T>(path: string, payload: unknown, userId?: string): Promise<T> {
@@ -99,13 +143,17 @@ async function patchJson<T>(path: string, payload: unknown, userId?: string): Pr
     body: JSON.stringify(payload)
   });
 
-  const responseBody = (await response.json()) as T & { message?: string };
+  const responseBody = await readResponseBody<T>(response);
 
   if (!response.ok) {
-    throw new Error(responseBody.message ?? `Request failed: ${response.status}`);
+    throw toRequestError(response, responseBody);
   }
 
-  return responseBody;
+  if (!responseBody) {
+    throw new Error(`Empty response body for ${path}`);
+  }
+
+  return responseBody as T;
 }
 
 async function deleteRequest(path: string, userId: string): Promise<void> {
@@ -115,14 +163,8 @@ async function deleteRequest(path: string, userId: string): Promise<void> {
   });
 
   if (!response.ok) {
-    let responseBody: { message?: string } | undefined;
-    try {
-      responseBody = (await response.json()) as { message?: string };
-    } catch {
-      responseBody = undefined;
-    }
-
-    throw new Error(responseBody?.message ?? `Request failed: ${response.status}`);
+    const responseBody = await readResponseBody(response);
+    throw toRequestError(response, responseBody);
   }
 }
 
@@ -133,14 +175,8 @@ async function postWithoutBody(path: string, userId?: string): Promise<void> {
   });
 
   if (!response.ok) {
-    let responseBody: { message?: string } | undefined;
-    try {
-      responseBody = (await response.json()) as { message?: string };
-    } catch {
-      responseBody = undefined;
-    }
-
-    throw new Error(responseBody?.message ?? `Request failed: ${response.status}`);
+    const responseBody = await readResponseBody(response);
+    throw toRequestError(response, responseBody);
   }
 }
 

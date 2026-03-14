@@ -51,8 +51,14 @@ function publishRealtimeUpdate(event: Omit<RealtimeUpdateEvent, "id" | "occurred
 
 function buildAllowedOrigins(baseOrigin: string): Set<string> {
   const allowed = new Set<string>();
+  const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "";
+  const vercelProductionOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "";
   const rawOrigins = [
     baseOrigin,
+    vercelOrigin,
+    vercelProductionOrigin,
     ...(process.env.APP_BASE_URLS?.split(",") ?? [])
   ]
     .map((value) => value.trim())
