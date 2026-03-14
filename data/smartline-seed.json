@@ -181,6 +181,34 @@
   ],
   "tasks": [
     {
+      "id": "tsk_av2dd7rf",
+      "status": "in_progress",
+      "title": "ground floor",
+      "description": "can you look into machine 1 that slow down",
+      "priority": "medium",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T13:26:32.296Z",
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "tsk_4eob4gnl",
+      "status": "completed",
+      "title": "1602",
+      "description": "packaging line is broken can any one fix that",
+      "priority": "high",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_changeover_fill",
+      "dueAt": "2026-03-14T13:56:41.475Z",
+      "estimatedMinutes": 50
+    },
+    {
       "id": "tsk_o5ntrfq3",
       "status": "in_progress",
       "title": "start gpu",
@@ -210,7 +238,7 @@
     },
     {
       "id": "tsk_6j4p6kkt",
-      "status": "assigned",
+      "status": "completed",
       "title": "clean the machines",
       "description": "please do clean floor everyday before start and day end",
       "priority": "high",
@@ -408,6 +436,14 @@
   ],
   "communications": [
     {
+      "id": "msg_nchglx4f",
+      "postedAt": "2026-03-14T13:18:56.744Z",
+      "channel": "broadcast",
+      "severity": "critical",
+      "message": "the production is paushes fix it now",
+      "postedBy": "usr_jonah"
+    },
+    {
       "id": "msg_w8qo02sa",
       "postedAt": "2026-03-14T12:17:58.572Z",
       "channel": "broadcast",
@@ -443,6 +479,54 @@
     }
   ],
   "activityLog": [
+    {
+      "id": "act_m2pc3zxe",
+      "timestamp": "2026-03-14T13:18:56.744Z",
+      "entityType": "communication",
+      "entityId": "msg_nchglx4f",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_dzh2zg7y",
+      "timestamp": "2026-03-14T13:17:09.139Z",
+      "entityType": "task",
+      "entityId": "tsk_6j4p6kkt",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_yvp0smd1",
+      "timestamp": "2026-03-14T13:17:04.576Z",
+      "entityType": "task",
+      "entityId": "tsk_4eob4gnl",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_oh9p0roy",
+      "timestamp": "2026-03-14T13:16:52.855Z",
+      "entityType": "task",
+      "entityId": "tsk_av2dd7rf",
+      "action": "status_changed:assigned->in_progress",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_ur7rbwf3",
+      "timestamp": "2026-03-14T13:16:32.303Z",
+      "entityType": "task",
+      "entityId": "tsk_av2dd7rf",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_ztjor6u9",
+      "timestamp": "2026-03-14T13:06:41.478Z",
+      "entityType": "task",
+      "entityId": "tsk_4eob4gnl",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
     {
       "id": "act_2fm26ora",
       "timestamp": "2026-03-14T12:17:58.572Z",
