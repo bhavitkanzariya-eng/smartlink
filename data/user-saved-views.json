@@ -1,0 +1,58 @@
+[
+  {
+    "id": "view_rev3g3aq",
+    "userId": "usr_ava",
+    "scope": "tasks",
+    "name": "package line 1 -jonah",
+    "filters": {
+      "status": "assigned",
+      "lineId": "line_pack_1",
+      "assigneeId": "usr_jonah",
+      "query": ""
+    },
+    "createdAt": "2026-03-14T11:30:05.912Z",
+    "updatedAt": "2026-03-14T11:30:05.912Z"
+  },
+  {
+    "id": "view_tasks_supervisor_blockers",
+    "userId": "usr_jonah",
+    "scope": "tasks",
+    "name": "Supervisor Blockers",
+    "filters": {
+      "status": "blocked",
+      "lineId": "all",
+      "assigneeId": "all",
+      "query": ""
+    },
+    "createdAt": "2026-03-14T06:45:00.000Z",
+    "updatedAt": "2026-03-14T06:45:00.000Z"
+  },
+  {
+    "id": "view_incidents_ehs_high",
+    "userId": "usr_mei",
+    "scope": "incidents",
+    "name": "EHS High Severity",
+    "filters": {
+      "status": "open",
+      "severity": "high",
+      "lineId": "all",
+      "query": ""
+    },
+    "createdAt": "2026-03-14T06:50:00.000Z",
+    "updatedAt": "2026-03-14T06:50:00.000Z"
+  },
+  {
+    "id": "view_handover_operator_feed",
+    "userId": "usr_ava",
+    "scope": "handover",
+    "name": "Operator Feed",
+    "filters": {
+      "source": "task",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "query": ""
+    },
+    "createdAt": "2026-03-14T06:55:00.000Z",
+    "updatedAt": "2026-03-14T06:55:00.000Z"
+  }
+]

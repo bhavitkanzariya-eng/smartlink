@@ -1,0 +1,30 @@
+[
+  {
+    "userId": "usr_ava",
+    "email": "ava.patel@smartline.demo",
+    "passwordHash": "scrypt$2-BBFTlgRSup4AeRPiTKgg$gu1r2jJNLI-43Mlwu1v-eLDU1QrrMXU8kU0FA9psaRdqq7XN4NhLflmFwG_U-I-aHj2vNlS463wzAaF7hEGqsQ",
+    "createdAt": "2026-03-14T06:00:00.000Z",
+    "updatedAt": "2026-03-14T06:00:00.000Z"
+  },
+  {
+    "userId": "usr_jonah",
+    "email": "jonah.reed@smartline.demo",
+    "passwordHash": "scrypt$GCpbBAt5SGdoQVxYF9_vOg$07SDihkBbH1J5djL4OelAPSRgjhobUXwlyXndF1MU6Wd_3qPI9q4z1zbv8GIPc0di-IjNGno8kB9O6_Hs0GN6Q",
+    "createdAt": "2026-03-14T06:00:00.000Z",
+    "updatedAt": "2026-03-14T06:00:00.000Z"
+  },
+  {
+    "userId": "usr_mei",
+    "email": "mei.santos@smartline.demo",
+    "passwordHash": "scrypt$-EEPSND5bCLUPqZTT_Jkvw$QZbBPV77z4h50zzwUvaOWdicZfMz-9Y4qP_x5k-Kr2uCxJ3B9zC_u_nvvnuUP0z7iUDvdp5hIgxRIxBJsVgOvA",
+    "createdAt": "2026-03-14T06:00:00.000Z",
+    "updatedAt": "2026-03-14T06:00:00.000Z"
+  },
+  {
+    "userId": "usr_luca",
+    "email": "luca.morris@smartline.demo",
+    "passwordHash": "scrypt$m-B6_BOUIyeR5omuT4BmBw$CsddyErY_5ZEPRyw9hd4Y4Tmzvmxx6mxyonCAspr-VsGoO4bMm0g8IuS3roxIzQ2907Z5sYHuMLiN64GtrZpIg",
+    "createdAt": "2026-03-14T06:00:00.000Z",
+    "updatedAt": "2026-03-14T06:00:00.000Z"
+  }
+]

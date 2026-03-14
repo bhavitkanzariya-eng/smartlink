@@ -1,0 +1,1466 @@
+openapi: 3.1.0
+info:
+  title: SmartLine API
+  version: 0.1.0
+  summary: Core MVP API contract for frontline manufacturing operations
+  description: >
+    API contract for the single-site MVP of the Connected Manufacturing Workforce Platform.
+    The contract covers identity context, user administration, work instructions, task execution,
+    safety incidents, equipment events, messaging, notifications, analytics, and audit access.
+servers:
+  - url: https://api.connectedworkforce.example.com/v1
+    description: Production
+  - url: https://sandbox.connectedworkforce.example.com/v1
+    description: Sandbox
+tags:
+  - name: Auth
+  - name: Users
+  - name: Tasks
+  - name: WorkInstructions
+  - name: Safety
+  - name: Equipment
+  - name: Communications
+  - name: Notifications
+  - name: Analytics
+  - name: Audit
+security:
+  - bearerAuth: []
+paths:
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Return the current authenticated user context
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: Current user context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /users:
+    get:
+      tags: [Users]
+      summary: List users visible to the current tenant and site scope
+      operationId: listUsers
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/UserStatus"
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Users]
+      summary: Create a user
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /users/{userId}:
+    patch:
+      tags: [Users]
+      summary: Update a user
+      operationId: updateUser
+      parameters:
+        - $ref: "#/components/parameters/UserIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /users/{userId}/role-assignments:
+    post:
+      tags: [Users]
+      summary: Assign a role to a user for a site
+      operationId: createRoleAssignment
+      parameters:
+        - $ref: "#/components/parameters/UserIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleAssignmentRequest"
+      responses:
+        "201":
+          description: Role assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleAssignment"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /users/{userId}/saved-views:
+    get:
+      tags: [Users]
+      summary: List saved filter views for a user persona
+      operationId: listSavedViews
+      parameters:
+        - $ref: "#/components/parameters/UserIdPath"
+      responses:
+        "200":
+          description: Saved views list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SavedView"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /users/{userId}/saved-views/{viewId}:
+    put:
+      tags: [Users]
+      summary: Create or update a saved filter view
+      operationId: upsertSavedView
+      parameters:
+        - $ref: "#/components/parameters/UserIdPath"
+        - $ref: "#/components/parameters/ViewIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSavedViewRequest"
+      responses:
+        "200":
+          description: Saved view upserted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SavedView"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    delete:
+      tags: [Users]
+      summary: Delete a saved filter view
+      operationId: deleteSavedView
+      parameters:
+        - $ref: "#/components/parameters/UserIdPath"
+        - $ref: "#/components/parameters/ViewIdPath"
+      responses:
+        "204":
+          description: Saved view deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks
+      operationId: listTasks
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: shift_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: assignee_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+      responses:
+        "200":
+          description: Task list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Task"
+    post:
+      tags: [Tasks]
+      summary: Create a task
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+  /tasks/{taskId}:
+    get:
+      tags: [Tasks]
+      summary: Get a task
+      operationId: getTask
+      parameters:
+        - $ref: "#/components/parameters/TaskIdPath"
+      responses:
+        "200":
+          description: Task record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetailResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /tasks/{taskId}/start:
+    post:
+      tags: [Tasks]
+      summary: Start task execution
+      operationId: startTask
+      parameters:
+        - $ref: "#/components/parameters/TaskIdPath"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                started_at:
+                  type: string
+                  format: date-time
+      responses:
+        "200":
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskExecution"
+  /tasks/{taskId}/complete:
+    post:
+      tags: [Tasks]
+      summary: Complete a task
+      operationId: completeTask
+      parameters:
+        - $ref: "#/components/parameters/TaskIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteTaskRequest"
+      responses:
+        "200":
+          description: Task completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskCompletionResponse"
+        "409":
+          description: Required verification missing or state invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /tasks/{taskId}/exceptions:
+    post:
+      tags: [Tasks]
+      summary: Create a task exception
+      operationId: createTaskException
+      parameters:
+        - $ref: "#/components/parameters/TaskIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskExceptionRequest"
+      responses:
+        "201":
+          description: Task exception created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskException"
+  /tasks/{taskId}/reassign:
+    post:
+      tags: [Tasks]
+      summary: Reassign a task
+      operationId: reassignTask
+      parameters:
+        - $ref: "#/components/parameters/TaskIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [assignee_id]
+              properties:
+                assignee_id:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: Task reassigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+  /work-instructions:
+    get:
+      tags: [WorkInstructions]
+      summary: List work instructions
+      operationId: listWorkInstructions
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/WorkInstructionStatus"
+      responses:
+        "200":
+          description: Work instructions list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkInstruction"
+    post:
+      tags: [WorkInstructions]
+      summary: Create a work instruction draft
+      operationId: createWorkInstruction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkInstructionRequest"
+      responses:
+        "201":
+          description: Work instruction created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkInstruction"
+  /work-instructions/{instructionId}/submit-for-approval:
+    post:
+      tags: [WorkInstructions]
+      summary: Submit a work instruction for approval
+      operationId: submitWorkInstructionForApproval
+      parameters:
+        - $ref: "#/components/parameters/InstructionIdPath"
+      responses:
+        "200":
+          description: Work instruction moved to review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkInstruction"
+  /work-instructions/{instructionId}/approve:
+    post:
+      tags: [WorkInstructions]
+      summary: Approve a work instruction
+      operationId: approveWorkInstruction
+      parameters:
+        - $ref: "#/components/parameters/InstructionIdPath"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+      responses:
+        "200":
+          description: Work instruction approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkInstruction"
+  /work-instructions/{instructionId}/publish:
+    post:
+      tags: [WorkInstructions]
+      summary: Publish an approved work instruction version
+      operationId: publishWorkInstruction
+      parameters:
+        - $ref: "#/components/parameters/InstructionIdPath"
+      responses:
+        "200":
+          description: Work instruction published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkInstruction"
+  /equipment:
+    get:
+      tags: [Equipment]
+      summary: List equipment
+      operationId: listEquipment
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/EquipmentStatus"
+      responses:
+        "200":
+          description: Equipment list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Equipment"
+  /equipment/{equipmentId}/events:
+    post:
+      tags: [Equipment]
+      summary: Create an equipment event
+      operationId: createEquipmentEvent
+      parameters:
+        - $ref: "#/components/parameters/EquipmentIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEquipmentEventRequest"
+      responses:
+        "201":
+          description: Equipment event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EquipmentEvent"
+  /safety/incidents:
+    post:
+      tags: [Safety]
+      summary: Create a safety incident
+      operationId: createSafetyIncident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSafetyIncidentRequest"
+      responses:
+        "201":
+          description: Safety incident created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafetyIncident"
+    get:
+      tags: [Safety]
+      summary: List safety incidents
+      operationId: listSafetyIncidents
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: status
+          schema:
+            $ref: "#/components/schemas/IncidentStatus"
+        - in: query
+          name: severity
+          schema:
+            $ref: "#/components/schemas/Severity"
+      responses:
+        "200":
+          description: Safety incidents list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SafetyIncident"
+  /threads:
+    get:
+      tags: [Communications]
+      summary: List communication threads
+      operationId: listThreads
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: context_type
+          schema:
+            $ref: "#/components/schemas/ThreadContextType"
+        - in: query
+          name: context_id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Thread list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Thread"
+    post:
+      tags: [Communications]
+      summary: Create a communication thread
+      operationId: createThread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateThreadRequest"
+      responses:
+        "201":
+          description: Thread created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+  /threads/{threadId}/messages:
+    post:
+      tags: [Communications]
+      summary: Send a message in a thread
+      operationId: createMessage
+      parameters:
+        - $ref: "#/components/parameters/ThreadIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMessageRequest"
+      responses:
+        "201":
+          description: Message created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: List notifications for the current user
+      operationId: listNotifications
+      parameters:
+        - in: query
+          name: unread_only
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Notification list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+  /analytics/kpis:
+    get:
+      tags: [Analytics]
+      summary: Return KPI aggregates for a site and date range
+      operationId: getKpis
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: date_from
+          required: true
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: KPI aggregates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/KPIAggregate"
+  /audit/events:
+    get:
+      tags: [Audit]
+      summary: List audit events
+      operationId: listAuditEvents
+      parameters:
+        - $ref: "#/components/parameters/SiteIdQuery"
+        - in: query
+          name: entity_type
+          schema:
+            type: string
+        - in: query
+          name: entity_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: actor_id
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: occurred_from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: occurred_to
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Audit events list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditEvent"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SiteIdQuery:
+      in: query
+      name: site_id
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserIdPath:
+      in: path
+      name: userId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TaskIdPath:
+      in: path
+      name: taskId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InstructionIdPath:
+      in: path
+      name: instructionId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    EquipmentIdPath:
+      in: path
+      name: equipmentId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ThreadIdPath:
+      in: path
+      name: threadId
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ViewIdPath:
+      in: path
+      name: viewId
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Authentication required or invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Caller lacks required permission
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    UUID:
+      type: string
+      format: uuid
+    UserStatus:
+      type: string
+      enum: [active, inactive, invited]
+    Role:
+      type: string
+      enum:
+        - operator
+        - technician
+        - quality_inspector
+        - ehs_manager
+        - supervisor
+        - plant_manager
+        - site_admin
+        - org_admin
+        - integration_service
+    TaskStatus:
+      type: string
+      enum: [draft, assigned, in_progress, blocked, completed, canceled]
+    TaskPriority:
+      type: string
+      enum: [low, medium, high, critical]
+    WorkInstructionStatus:
+      type: string
+      enum: [draft, in_review, approved, published, superseded, archived]
+    EquipmentStatus:
+      type: string
+      enum: [running, idle, down, maintenance]
+    Severity:
+      type: string
+      enum: [low, medium, high, critical]
+    IncidentStatus:
+      type: string
+      enum: [open, under_review, corrective_action, closed]
+    ThreadContextType:
+      type: string
+      enum: [shift, task, equipment, incident]
+    User:
+      type: object
+      required:
+        - id
+        - organization_id
+        - first_name
+        - last_name
+        - status
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        organization_id:
+          $ref: "#/components/schemas/UUID"
+        site_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/UUID"
+        employee_id:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        preferred_language:
+          type: string
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        last_login_at:
+          type: string
+          format: date-time
+    CreateUserRequest:
+      type: object
+      required: [organization_id, first_name, last_name, employee_id, email, site_ids]
+      properties:
+        organization_id:
+          $ref: "#/components/schemas/UUID"
+        site_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/UUID"
+        employee_id:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        preferred_language:
+          type: string
+    UpdateUserRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        preferred_language:
+          type: string
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        site_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/UUID"
+    RoleAssignment:
+      type: object
+      required: [id, user_id, site_id, role, effective_from]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        user_id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        role:
+          $ref: "#/components/schemas/Role"
+        effective_from:
+          type: string
+          format: date-time
+        effective_to:
+          type: string
+          format: date-time
+          nullable: true
+    CreateRoleAssignmentRequest:
+      type: object
+      required: [site_id, role, effective_from]
+      properties:
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        role:
+          $ref: "#/components/schemas/Role"
+        effective_from:
+          type: string
+          format: date-time
+    SavedViewScope:
+      type: string
+      enum: [tasks, incidents, handover]
+    SavedView:
+      type: object
+      required: [id, userId, scope, name, filters, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        scope:
+          $ref: "#/components/schemas/SavedViewScope"
+        name:
+          type: string
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UpsertSavedViewRequest:
+      type: object
+      required: [scope, name, filters]
+      properties:
+        scope:
+          $ref: "#/components/schemas/SavedViewScope"
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        filters:
+          type: object
+          additionalProperties:
+            type: string
+    Task:
+      type: object
+      required: [id, site_id, title, status, priority]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        shift_id:
+          $ref: "#/components/schemas/UUID"
+        assignee_id:
+          $ref: "#/components/schemas/UUID"
+        equipment_id:
+          $ref: "#/components/schemas/UUID"
+        work_instruction_id:
+          $ref: "#/components/schemas/UUID"
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          $ref: "#/components/schemas/TaskPriority"
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        due_at:
+          type: string
+          format: date-time
+        verification_mode:
+          type: string
+          enum: [none, signature, photo, photo_or_signature]
+    CreateTaskRequest:
+      type: object
+      required: [site_id, title, priority, assignee_id]
+      properties:
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        shift_id:
+          $ref: "#/components/schemas/UUID"
+        assignee_id:
+          $ref: "#/components/schemas/UUID"
+        equipment_id:
+          $ref: "#/components/schemas/UUID"
+        work_instruction_id:
+          $ref: "#/components/schemas/UUID"
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          $ref: "#/components/schemas/TaskPriority"
+        due_at:
+          type: string
+          format: date-time
+        verification_mode:
+          type: string
+          enum: [none, signature, photo, photo_or_signature]
+    TaskExecution:
+      type: object
+      required: [id, task_id, status]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        task_id:
+          $ref: "#/components/schemas/UUID"
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        result:
+          type: string
+          enum: [pending, pass, fail]
+    EvidenceItem:
+      type: object
+      required: [type, uri]
+      properties:
+        type:
+          type: string
+          enum: [photo, document, barcode_scan, signature]
+        uri:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    CompleteTaskRequest:
+      type: object
+      required: [completed_at, result]
+      properties:
+        completed_at:
+          type: string
+          format: date-time
+        result:
+          type: string
+          enum: [pass, fail]
+        notes:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+        signature:
+          type: object
+          properties:
+            signed_by:
+              $ref: "#/components/schemas/UUID"
+            signed_at:
+              type: string
+              format: date-time
+    TaskCompletionResponse:
+      type: object
+      required: [task_id, status, completed_at]
+      properties:
+        task_id:
+          $ref: "#/components/schemas/UUID"
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        completed_at:
+          type: string
+          format: date-time
+        next_actions:
+          type: array
+          items:
+            type: string
+    CreateTaskExceptionRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        notes:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+    TaskException:
+      type: object
+      required: [id, task_id, reason, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        task_id:
+          $ref: "#/components/schemas/UUID"
+        reason:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    TaskDetailResponse:
+      allOf:
+        - $ref: "#/components/schemas/Task"
+        - type: object
+          properties:
+            execution:
+              $ref: "#/components/schemas/TaskExecution"
+            exceptions:
+              type: array
+              items:
+                $ref: "#/components/schemas/TaskException"
+    WorkInstruction:
+      type: object
+      required: [id, site_id, title, version, status]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: string
+        category:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: "#/components/schemas/WorkInstructionStatus"
+        approval_status:
+          type: string
+          enum: [pending, approved, rejected]
+        equipment_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/UUID"
+        estimated_duration_minutes:
+          type: integer
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkInstructionStep"
+    WorkInstructionStep:
+      type: object
+      required: [sequence, title, content_type, content]
+      properties:
+        sequence:
+          type: integer
+        title:
+          type: string
+        content_type:
+          type: string
+          enum: [rich_text, markdown, image, video]
+        content:
+          type: string
+        requires_acknowledgement:
+          type: boolean
+        requires_photo:
+          type: boolean
+        requires_measurement:
+          type: boolean
+        safety_critical:
+          type: boolean
+    CreateWorkInstructionRequest:
+      type: object
+      required: [site_id, title, category, steps]
+      properties:
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        title:
+          type: string
+        category:
+          type: string
+        equipment_ids:
+          type: array
+          items:
+            $ref: "#/components/schemas/UUID"
+        estimated_duration_minutes:
+          type: integer
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkInstructionStep"
+    Equipment:
+      type: object
+      required: [id, site_id, asset_tag, name, status]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        asset_tag:
+          type: string
+        name:
+          type: string
+        area:
+          type: string
+        status:
+          $ref: "#/components/schemas/EquipmentStatus"
+        health_state:
+          type: string
+          enum: [healthy, warning, critical]
+        last_heartbeat_at:
+          type: string
+          format: date-time
+    CreateEquipmentEventRequest:
+      type: object
+      required: [event_type, severity, message]
+      properties:
+        event_type:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        source:
+          type: string
+          enum: [manual, integration]
+          default: manual
+        message:
+          type: string
+        task_id:
+          $ref: "#/components/schemas/UUID"
+        occurred_at:
+          type: string
+          format: date-time
+    EquipmentEvent:
+      type: object
+      required: [id, equipment_id, event_type, severity, message, occurred_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        equipment_id:
+          $ref: "#/components/schemas/UUID"
+        event_type:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        source:
+          type: string
+        message:
+          type: string
+        task_id:
+          $ref: "#/components/schemas/UUID"
+        occurred_at:
+          type: string
+          format: date-time
+    CreateSafetyIncidentRequest:
+      type: object
+      required: [site_id, incident_type, severity, description]
+      properties:
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        shift_id:
+          $ref: "#/components/schemas/UUID"
+        equipment_id:
+          $ref: "#/components/schemas/UUID"
+        incident_type:
+          type: string
+          enum: [near_miss, injury, spill, unsafe_condition, quality_hold]
+        severity:
+          $ref: "#/components/schemas/Severity"
+        description:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+    SafetyIncident:
+      type: object
+      required: [id, site_id, reported_by, incident_type, severity, status, reported_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        reported_by:
+          $ref: "#/components/schemas/UUID"
+        shift_id:
+          $ref: "#/components/schemas/UUID"
+        equipment_id:
+          $ref: "#/components/schemas/UUID"
+        incident_type:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        status:
+          $ref: "#/components/schemas/IncidentStatus"
+        description:
+          type: string
+        reported_at:
+          type: string
+          format: date-time
+    Thread:
+      type: object
+      required: [id, site_id, channel_type, created_by]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        context_type:
+          $ref: "#/components/schemas/ThreadContextType"
+        context_id:
+          $ref: "#/components/schemas/UUID"
+        channel_type:
+          type: string
+          enum: [shift, task, equipment, incident, direct]
+        created_by:
+          $ref: "#/components/schemas/UUID"
+        created_at:
+          type: string
+          format: date-time
+    CreateThreadRequest:
+      type: object
+      required: [site_id, channel_type]
+      properties:
+        site_id:
+          $ref: "#/components/schemas/UUID"
+        context_type:
+          $ref: "#/components/schemas/ThreadContextType"
+        context_id:
+          $ref: "#/components/schemas/UUID"
+        channel_type:
+          type: string
+          enum: [shift, task, equipment, incident, direct]
+    CreateMessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+    Message:
+      type: object
+      required: [id, thread_id, sender_id, body, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        thread_id:
+          $ref: "#/components/schemas/UUID"
+        sender_id:
+          $ref: "#/components/schemas/UUID"
+        body:
+          type: string
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+        created_at:
+          type: string
+          format: date-time
+    Notification:
+      type: object
+      required: [id, type, severity, status, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        type:
+          type: string
+        severity:
+          $ref: "#/components/schemas/Severity"
+        status:
+          type: string
+          enum: [queued, delivered, failed, read]
+        delivery_channels:
+          type: array
+          items:
+            type: string
+            enum: [push, in_app]
+        created_at:
+          type: string
+          format: date-time
+    KPIAggregate:
+      type: object
+      required: [metric_date]
+      properties:
+        metric_date:
+          type: string
+          format: date
+        task_completion_rate:
+          type: number
+          format: float
+        safety_incident_count:
+          type: integer
+        quality_fail_rate:
+          type: number
+          format: float
+        equipment_downtime_minutes:
+          type: integer
+        daily_active_users:
+          type: integer
+    AuditEvent:
+      type: object
+      required: [id, entity_type, entity_id, action, occurred_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/UUID"
+        actor_id:
+          $ref: "#/components/schemas/UUID"
+        entity_type:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        occurred_at:
+          type: string
+          format: date-time
+    CurrentUserResponse:
+      type: object
+      required: [user, roles]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleAssignment"
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

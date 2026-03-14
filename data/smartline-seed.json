@@ -1,0 +1,623 @@
+{
+  "organization": {
+    "id": "org_smartline_demo",
+    "name": "SmartLine Demo Manufacturing",
+    "siteName": "Plant 1 - Houston",
+    "timezone": "America/Chicago"
+  },
+  "sites": [
+    {
+      "id": "site_packaging_1",
+      "name": "Plant 1 - Houston",
+      "code": "HOU-P1",
+      "status": "active"
+    }
+  ],
+  "lines": [
+    {
+      "id": "line_pack_1",
+      "siteId": "site_packaging_1",
+      "name": "Packaging Line 1",
+      "status": "running"
+    },
+    {
+      "id": "line_pack_2",
+      "siteId": "site_packaging_1",
+      "name": "Packaging Line 2",
+      "status": "down"
+    },
+    {
+      "id": "line_util_1",
+      "siteId": "site_packaging_1",
+      "name": "Utilities",
+      "status": "maintenance"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "shift_day_20260314",
+      "siteId": "site_packaging_1",
+      "name": "Day Shift",
+      "startsAt": "2026-03-14T06:00:00.000Z",
+      "endsAt": "2026-03-14T14:00:00.000Z",
+      "status": "in_progress"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr_ava",
+      "firstName": "Ava",
+      "lastName": "Patel",
+      "role": "operator",
+      "line": "Packaging Line 1",
+      "shift": "Day Shift",
+      "status": "active"
+    },
+    {
+      "id": "usr_jonah",
+      "firstName": "Jonah",
+      "lastName": "Reed",
+      "role": "supervisor",
+      "line": "Packaging",
+      "shift": "Day Shift",
+      "status": "active"
+    },
+    {
+      "id": "usr_mei",
+      "firstName": "Mei",
+      "lastName": "Santos",
+      "role": "ehs_manager",
+      "line": "Site",
+      "shift": "Day Shift",
+      "status": "active"
+    },
+    {
+      "id": "usr_luca",
+      "firstName": "Luca",
+      "lastName": "Morris",
+      "role": "quality_inspector",
+      "line": "Packaging Line 2",
+      "shift": "Day Shift",
+      "status": "active"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "eq_fill_1",
+      "assetTag": "FILL-001",
+      "name": "Filler Line 1",
+      "line": "Packaging Line 1",
+      "lineId": "line_pack_1",
+      "status": "running",
+      "healthState": "warning",
+      "lastUpdated": "2026-03-14T05:40:00.000Z"
+    },
+    {
+      "id": "eq_label_2",
+      "assetTag": "LABL-002",
+      "name": "Labeler Line 2",
+      "line": "Packaging Line 2",
+      "lineId": "line_pack_2",
+      "status": "down",
+      "healthState": "critical",
+      "lastUpdated": "2026-03-14T05:38:00.000Z"
+    },
+    {
+      "id": "eq_cip_4",
+      "assetTag": "CIP-004",
+      "name": "CIP Tank 4",
+      "line": "Utilities",
+      "lineId": "line_util_1",
+      "status": "maintenance",
+      "healthState": "warning",
+      "lastUpdated": "2026-03-14T05:32:00.000Z"
+    }
+  ],
+  "workInstructions": [
+    {
+      "id": "wi_startup_pack_1",
+      "title": "Startup Inspection - Packaging Line 1",
+      "version": 7,
+      "category": "startup",
+      "equipmentId": "eq_fill_1",
+      "estimatedMinutes": 8,
+      "status": "published"
+    },
+    {
+      "id": "wi_changeover_fill",
+      "title": "Filler Changeover Procedure",
+      "version": 4,
+      "category": "changeover",
+      "equipmentId": "eq_fill_1",
+      "estimatedMinutes": 22,
+      "status": "published"
+    },
+    {
+      "id": "wi_sanitation_cip",
+      "title": "CIP Sanitation Verification",
+      "version": 3,
+      "category": "sanitation",
+      "equipmentId": "eq_cip_4",
+      "estimatedMinutes": 12,
+      "status": "published"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_1001",
+      "title": "Startup Inspection - Packaging Line 1",
+      "category": "operations",
+      "referenceType": "sop",
+      "version": 7,
+      "status": "published",
+      "ownerId": "usr_jonah",
+      "lineId": "line_pack_1",
+      "updatedAt": "2026-03-14T05:58:00.000Z",
+      "url": "https://smartline.demo/docs/startup-inspection-pack-line-1-v7"
+    },
+    {
+      "id": "doc_1002",
+      "title": "Spill Response & Containment",
+      "category": "safety",
+      "referenceType": "policy",
+      "version": 3,
+      "status": "published",
+      "ownerId": "usr_mei",
+      "lineId": "line_pack_1",
+      "updatedAt": "2026-03-14T05:20:00.000Z",
+      "url": "https://smartline.demo/docs/spill-response-containment-v3"
+    },
+    {
+      "id": "doc_1003",
+      "title": "CIP Tank 4 Maintenance Guide",
+      "category": "maintenance",
+      "referenceType": "manual",
+      "version": 2,
+      "status": "draft",
+      "ownerId": "usr_jonah",
+      "lineId": "line_util_1",
+      "updatedAt": "2026-03-14T04:50:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "tsk_o5ntrfq3",
+      "status": "in_progress",
+      "title": "start gpu",
+      "description": "start the GPU",
+      "priority": "critical",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T07:40:04.060Z",
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "tsk_opkag6br",
+      "status": "completed",
+      "title": "do start machine",
+      "description": "do start machines",
+      "priority": "medium",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T07:26:19.683Z",
+      "estimatedMinutes": 5
+    },
+    {
+      "id": "tsk_6j4p6kkt",
+      "status": "assigned",
+      "title": "clean the machines",
+      "description": "please do clean floor everyday before start and day end",
+      "priority": "high",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T07:39:30.195Z",
+      "estimatedMinutes": 20
+    },
+    {
+      "id": "tsk_m1dd2gcu",
+      "status": "in_progress",
+      "title": "sds",
+      "description": "asdfdsaf",
+      "priority": "medium",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T07:26:26.235Z",
+      "estimatedMinutes": 10
+    },
+    {
+      "id": "tsk_1001",
+      "title": "Inspect filler line",
+      "description": "Perform startup inspection and verify feeder guard and sensor cable.",
+      "status": "completed",
+      "priority": "high",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_fill_1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_startup_pack_1",
+      "dueAt": "2026-03-14T06:45:00.000Z",
+      "estimatedMinutes": 8
+    },
+    {
+      "id": "tsk_1002",
+      "title": "Resolve labeler jam",
+      "description": "Coordinate with maintenance and verify line readiness after jam clearance.",
+      "status": "in_progress",
+      "priority": "critical",
+      "assigneeId": "usr_jonah",
+      "equipmentId": "eq_label_2",
+      "lineId": "line_pack_2",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_changeover_fill",
+      "dueAt": "2026-03-14T06:20:00.000Z",
+      "estimatedMinutes": 15
+    },
+    {
+      "id": "tsk_1003",
+      "title": "Sanitation verification",
+      "description": "Confirm CIP completion and sign off sanitation checklist.",
+      "status": "in_progress",
+      "priority": "medium",
+      "assigneeId": "usr_ava",
+      "equipmentId": "eq_cip_4",
+      "lineId": "line_util_1",
+      "shiftId": "shift_day_20260314",
+      "workInstructionId": "wi_sanitation_cip",
+      "dueAt": "2026-03-14T07:10:00.000Z",
+      "estimatedMinutes": 12
+    }
+  ],
+  "safetyIncidents": [
+    {
+      "id": "inc_e1cveig4",
+      "status": "open",
+      "reportedAt": "2026-03-14T07:21:45.087Z",
+      "type": "near_miss",
+      "severity": "medium",
+      "lineId": "line_pack_1",
+      "description": "helemet not wearing",
+      "line": "Packaging Line 1",
+      "reportedBy": "usr_ava"
+    },
+    {
+      "id": "inc_1042",
+      "type": "spill",
+      "severity": "high",
+      "status": "open",
+      "line": "Packaging Line 1",
+      "lineId": "line_pack_1",
+      "reportedBy": "usr_ava",
+      "description": "Oil spill observed near conveyor discharge.",
+      "reportedAt": "2026-03-14T05:50:00.000Z"
+    }
+  ],
+  "incidentCorrectiveActions": [
+    {
+      "id": "ca_15xwznbn",
+      "status": "completed",
+      "verificationStatus": "verified",
+      "createdAt": "2026-03-14T11:36:53.172Z",
+      "updatedAt": "2026-03-14T11:37:34.637Z",
+      "incidentId": "inc_1042",
+      "ownerId": "usr_jonah",
+      "title": "contain",
+      "description": "contain spill area",
+      "dueAt": "2026-03-14T07:01:00.000Z",
+      "completedAt": "2026-03-14T11:37:07.011Z",
+      "verifiedAt": "2026-03-14T11:37:34.637Z"
+    },
+    {
+      "id": "ca_1001",
+      "incidentId": "inc_1042",
+      "ownerId": "usr_jonah",
+      "title": "Isolate leak source and clean spill zone",
+      "description": "Stop feed valve, contain spill with absorbent pads, and post floor hazard signage.",
+      "dueAt": "2026-03-14T08:30:00.000Z",
+      "status": "in_progress",
+      "verificationStatus": "pending",
+      "createdAt": "2026-03-14T06:05:00.000Z",
+      "updatedAt": "2026-03-14T06:40:00.000Z"
+    },
+    {
+      "id": "ca_1002",
+      "incidentId": "inc_1042",
+      "ownerId": "usr_mei",
+      "title": "Re-brief line on spill response PPE protocol",
+      "description": "Conduct 10-minute safety standup and capture attendance before restart.",
+      "dueAt": "2026-03-14T09:00:00.000Z",
+      "status": "completed",
+      "verificationStatus": "verified",
+      "completedAt": "2026-03-14T07:15:00.000Z",
+      "verifiedAt": "2026-03-14T07:28:00.000Z",
+      "createdAt": "2026-03-14T06:20:00.000Z",
+      "updatedAt": "2026-03-14T07:28:00.000Z"
+    }
+  ],
+  "qualityChecklists": [
+    {
+      "id": "qck_1001",
+      "title": "Packaging startup quality check",
+      "template": "startup_quality_v1",
+      "lineId": "line_pack_1",
+      "shiftId": "shift_day_20260314",
+      "ownerId": "usr_luca",
+      "status": "completed",
+      "overallResult": "pass",
+      "items": [
+        {
+          "id": "qci_1001",
+          "label": "Seal integrity verified",
+          "result": "pass"
+        },
+        {
+          "id": "qci_1002",
+          "label": "Code print legibility verified",
+          "result": "pass"
+        },
+        {
+          "id": "qci_1003",
+          "label": "Random weight check complete",
+          "result": "pass"
+        }
+      ],
+      "notes": "All checks passed before startup release.",
+      "createdAt": "2026-03-14T05:30:00.000Z",
+      "completedAt": "2026-03-14T05:46:00.000Z"
+    },
+    {
+      "id": "qck_1002",
+      "title": "Changeover quality verification",
+      "template": "changeover_quality_v2",
+      "lineId": "line_pack_2",
+      "shiftId": "shift_day_20260314",
+      "ownerId": "usr_luca",
+      "status": "open",
+      "overallResult": "pending",
+      "items": [
+        {
+          "id": "qci_1004",
+          "label": "Label alignment validated",
+          "result": "pending"
+        },
+        {
+          "id": "qci_1005",
+          "label": "Adhesive cure time recorded",
+          "result": "pending"
+        },
+        {
+          "id": "qci_1006",
+          "label": "Scanner rejects less than threshold",
+          "result": "pending"
+        }
+      ],
+      "notes": "Blocked until labeler line recovers.",
+      "createdAt": "2026-03-14T06:12:00.000Z"
+    }
+  ],
+  "communications": [
+    {
+      "id": "msg_w8qo02sa",
+      "postedAt": "2026-03-14T12:17:58.572Z",
+      "channel": "broadcast",
+      "severity": "info",
+      "message": "POST SHIFT HANDOVER",
+      "postedBy": "usr_jonah"
+    },
+    {
+      "id": "msg_1001",
+      "channel": "line",
+      "lineId": "line_pack_2",
+      "severity": "critical",
+      "message": "Labeler Line 2 is down; maintenance ETA 20 minutes. Route urgent work to Line 1.",
+      "postedBy": "usr_jonah",
+      "postedAt": "2026-03-14T05:42:00.000Z"
+    },
+    {
+      "id": "msg_1002",
+      "channel": "shift",
+      "shiftId": "shift_day_20260314",
+      "severity": "warning",
+      "message": "Safety standup at 07:30 near Packaging Line 1 after spill containment review.",
+      "postedBy": "usr_mei",
+      "postedAt": "2026-03-14T06:00:00.000Z"
+    },
+    {
+      "id": "msg_1003",
+      "channel": "broadcast",
+      "severity": "info",
+      "message": "SmartLine pilot active. Capture task notes and incident details for handover analytics.",
+      "postedBy": "usr_jonah",
+      "postedAt": "2026-03-14T06:10:00.000Z"
+    }
+  ],
+  "activityLog": [
+    {
+      "id": "act_2fm26ora",
+      "timestamp": "2026-03-14T12:17:58.572Z",
+      "entityType": "communication",
+      "entityId": "msg_w8qo02sa",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_doc_1003",
+      "timestamp": "2026-03-14T11:39:00.000Z",
+      "entityType": "document",
+      "entityId": "doc_1003",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_qck_1001",
+      "timestamp": "2026-03-14T11:38:40.000Z",
+      "entityType": "quality_checklist",
+      "entityId": "qck_1001",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_luca"
+    },
+    {
+      "id": "act_msg_1002",
+      "timestamp": "2026-03-14T11:38:10.000Z",
+      "entityType": "communication",
+      "entityId": "msg_1002",
+      "action": "created",
+      "actorId": "usr_mei"
+    },
+    {
+      "id": "act_0kgd8f5s",
+      "timestamp": "2026-03-14T11:37:34.638Z",
+      "entityType": "corrective_action",
+      "entityId": "ca_15xwznbn",
+      "action": "updated:verification_pending->verified:with_note",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_0m1b9cgw",
+      "timestamp": "2026-03-14T11:37:07.011Z",
+      "entityType": "corrective_action",
+      "entityId": "ca_15xwznbn",
+      "action": "updated:status_in_progress->completed",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_oaw3hqlq",
+      "timestamp": "2026-03-14T11:37:00.499Z",
+      "entityType": "corrective_action",
+      "entityId": "ca_15xwznbn",
+      "action": "updated:status_open->in_progress",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_l03fjnc2",
+      "timestamp": "2026-03-14T11:36:53.172Z",
+      "entityType": "corrective_action",
+      "entityId": "ca_15xwznbn",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_6qw6zr0j",
+      "timestamp": "2026-03-14T11:34:56.987Z",
+      "entityType": "task",
+      "entityId": "tsk_1002",
+      "action": "status_changed:blocked->in_progress",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_b3ofytv2",
+      "timestamp": "2026-03-14T11:30:51.796Z",
+      "entityType": "task",
+      "entityId": "tsk_m1dd2gcu",
+      "action": "status_changed:assigned->in_progress",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_v7bbww5r",
+      "timestamp": "2026-03-14T11:30:41.110Z",
+      "entityType": "task",
+      "entityId": "tsk_o5ntrfq3",
+      "action": "status_changed:assigned->in_progress",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_54al0nq0",
+      "timestamp": "2026-03-14T07:38:08.815Z",
+      "entityType": "task",
+      "entityId": "tsk_1003",
+      "action": "status_changed:in_progress->blocked:with_reason",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_us3op6es",
+      "timestamp": "2026-03-14T07:30:04.067Z",
+      "entityType": "task",
+      "entityId": "tsk_o5ntrfq3",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_pfms5pry",
+      "timestamp": "2026-03-14T07:29:40.300Z",
+      "entityType": "task",
+      "entityId": "tsk_opkag6br",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_ava"
+    },
+    {
+      "id": "act_uzot1ush",
+      "timestamp": "2026-03-14T07:29:35.126Z",
+      "entityType": "task",
+      "entityId": "tsk_opkag6br",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_ava"
+    },
+    {
+      "id": "act_nyftd0kw",
+      "timestamp": "2026-03-14T07:21:45.087Z",
+      "entityType": "incident",
+      "entityId": "inc_e1cveig4",
+      "action": "created",
+      "actorId": "usr_ava"
+    },
+    {
+      "id": "act_9sk8ptbe",
+      "timestamp": "2026-03-14T07:21:19.688Z",
+      "entityType": "task",
+      "entityId": "tsk_opkag6br",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_8wxzp003",
+      "timestamp": "2026-03-14T07:19:30.205Z",
+      "entityType": "task",
+      "entityId": "tsk_6j4p6kkt",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_vecprpel",
+      "timestamp": "2026-03-14T07:16:26.253Z",
+      "entityType": "task",
+      "entityId": "tsk_m1dd2gcu",
+      "action": "created",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_rirgj1cz",
+      "timestamp": "2026-03-14T07:16:11.310Z",
+      "entityType": "task",
+      "entityId": "tsk_1001",
+      "action": "completed:pass:with_notes",
+      "actorId": "usr_ava"
+    },
+    {
+      "id": "act_1",
+      "entityType": "task",
+      "entityId": "tsk_1002",
+      "action": "blocked",
+      "timestamp": "2026-03-14T05:42:00.000Z",
+      "actorId": "usr_jonah"
+    },
+    {
+      "id": "act_2",
+      "entityType": "incident",
+      "entityId": "inc_1042",
+      "action": "created",
+      "timestamp": "2026-03-14T05:50:00.000Z",
+      "actorId": "usr_ava"
+    }
+  ]
+}
