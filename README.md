@@ -61,6 +61,21 @@ Supabase notes:
 - Supabase API keys (`SUPABASE_PUBLISHABLE_KEY` or `SUPABASE_ANON_KEY`) are optional for current DB mode; they are required once we integrate Supabase Auth/Storage/Edge APIs.
 - Detailed setup is documented in `docs/SUPABASE_SETUP.md`.
 
+## Full-Stack Vercel Deployment
+- This repo supports deploying both frontend and backend in one Vercel project:
+  - Frontend: `apps/web` (Vite)
+  - Backend: `api/[...all].ts` (serverless wrapper over `apps/api/src/app.ts`)
+- Set Vercel runtime env:
+  - `STORAGE_BACKEND=postgres`
+  - `DATABASE_URL=<Supabase pooled connection string>`
+  - `DATABASE_SSL_MODE=require`
+  - `DATABASE_SSL_REJECT_UNAUTHORIZED=false`
+  - `AUTH_JWT_SECRET=<secure random value>`
+  - `VITE_API_BASE_URL=/api/v1`
+  - `APP_BASE_URL=<your Vercel production URL>`
+- Ensure Supabase schema is bootstrapped using:
+  - `./bootstrap_postgres.sh`
+
 ## Manual Commands
 If you want to run the steps yourself:
 

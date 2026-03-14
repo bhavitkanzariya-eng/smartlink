@@ -14,15 +14,30 @@
 - `production`: approved deployment backed by managed infrastructure
 
 ## Vercel Notes
-- Vercel is well suited for the web app and static assets.
-- If SmartLine keeps an Express API, production deployment should use a managed backend service or serverless adaptation instead of a single long-running process on Vercel.
-- For now, Vercel is configured for the web workspace while backend deployment remains a separate concern.
+- SmartLine now supports full-stack Vercel deployment:
+  - Frontend from `apps/web` (`vite` build to `apps/web/dist`)
+  - Backend API via Vercel serverless function at `api/[...all].ts`, reusing `apps/api/src/app.ts`
+- With this setup, both frontend and backend deploy in one Vercel project.
+- Ensure `STORAGE_BACKEND=postgres` in Vercel env; file storage is not suitable for serverless production.
 
 ## Required Secrets
 - `VITE_API_BASE_URL`
 - `VERCEL_TOKEN`
 - `VERCEL_ORG_ID`
 - `VERCEL_PROJECT_ID`
+
+## Required Runtime Environment Variables (Vercel Project)
+- `STORAGE_BACKEND=postgres`
+- `DATABASE_URL=<Supabase pooled Postgres URL>`
+- `DATABASE_SSL_MODE=require`
+- `DATABASE_SSL_REJECT_UNAUTHORIZED=false`
+- `AUTH_JWT_SECRET=<strong random secret>`
+- `AUTH_JWT_TTL_SECONDS=28800`
+- `AUTH_RATE_LIMIT_WINDOW_SECONDS=60`
+- `AUTH_RATE_LIMIT_MAX_ATTEMPTS=12`
+- `APP_BASE_URL=<your production Vercel URL>`
+- `APP_BASE_URLS=<optional comma-separated additional origins>`
+- `VITE_API_BASE_URL=/api/v1`
 
 ## GitHub Workflows
 - `.github/workflows/ci.yml`
@@ -47,7 +62,8 @@
 1. Connect repository to Vercel project.
 2. Ensure Vercel root is repository root and output is `apps/web/dist` (aligned with `vercel.json`).
 3. Configure Vercel env vars for preview/production:
-   - `VITE_API_BASE_URL` (environment-specific API base URL)
+   - `VITE_API_BASE_URL=/api/v1`
+   - API runtime variables listed above (`STORAGE_BACKEND`, `DATABASE_URL`, etc.)
 4. From Vercel project settings, copy:
    - `VERCEL_ORG_ID`
    - `VERCEL_PROJECT_ID`
